@@ -2,6 +2,7 @@ import { setInterval } from "timers/promises";
 
 import { ApiClient } from "../client/apiClient.js";
 import { Assertion } from "../client/responses/runInformationResponse.js";
+import { SloResult, toSloResult } from "./slo.js";
 import { Logger } from "../log.js";
 import { logViewLiveStatistics } from "../run/metrics.js";
 import { StartedRun } from "../run/start.js";
@@ -14,6 +15,7 @@ export interface FinishedRun {
   status: string;
   outcome: Outcome;
   assertions: Assertion[];
+  slos: SloResult[];
 }
 
 const MAX_CONSECUTIVE_ERRORS = 5;
@@ -93,12 +95,14 @@ const waitForRunEndLoop = async (
 
   const runDetails = await client.getRunResult(startedRun.runId);
   const assertions = runDetails.data._result?.assertions ?? [];
+  const slos = (runDetails.data._result?.slos ?? []).map(toSloResult);
 
   return {
     runId: startedRun.runId,
     outcome: viewLiveResponse.outcome,
     status: viewLiveResponse?.status,
-    assertions: assertions
+    assertions: assertions,
+    slos: slos
   };
 };
 

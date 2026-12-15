@@ -4,11 +4,12 @@ import { Config } from "./config.js";
 import { Logger } from "./log.js";
 import { Output } from "./output.js";
 import { FinishedRun, waitForRunEnd } from "./run/ongoing.js";
+import { isSloFailed, SloResult } from "./run/slo.js";
 import { StartedRun, startRun } from "./run/start.js";
 import { StateStore } from "./state.js";
 import { formatErrorMessage, console } from "./utils/index.js";
 
-const { red, green, bright } = console;
+const { red, green, yellow, bright } = console;
 
 export const runMain = async (output: Output, logger: Logger, config: Config, state: StateStore): Promise<void> => {
   try {
@@ -27,11 +28,18 @@ export const runMain = async (output: Output, logger: Logger, config: Config, st
     if (config.waitForRunEnd) {
       const finishedRun = await waitForRunEnd(client, config, logger, startedRun);
       state.setFinished(); // Run finished, no cleanup needed
-      logAssertionResults(logger, finishedRun.assertions);
+      // Public API v2 lists the assertions of a simulation both as assertions and as SLOs: log only the SLOs when the
+      // run has some, so that the same checks do not show twice.
+      if (finishedRun.slos.length > 0) {
+        logSloResults(logger, finishedRun.slos);
+      } else {
+        logAssertionResults(logger, finishedRun.assertions);
+      }
       logResult(logger, config, startedRun, finishedRun);
 
       await output.set("run_status_name", finishedRun.status);
       await output.set("run_assertions", finishedRun.assertions);
+      await output.set("run_slos", finishedRun.slos);
     } else {
       state.setFinished(); // Not waiting for run end, no cleanup needed
     }
@@ -69,6 +77,33 @@ const logAssertionResults = (logger: Logger, assertions: Assertion[]): void => {
     } else {
       logger.annotateNotice(`All ${assertionsCount} assertions passed successfully`, "Gatling assertions passed");
     }
+  }
+};
+
+const logSloResults = (logger: Logger, slos: SloResult[]): void => {
+  logger.log("");
+  logger.log(bright("SLO results:"));
+  for (const slo of slos) {
+    const line = `> ${slo.description} ${slo.outcome}`;
+    if (!isSloFailed(slo)) {
+      logger.log(slo.status === "met" ? green(line) : line);
+    } else if (slo.warningOnly) {
+      logger.log(yellow(line));
+    } else {
+      logger.log(red(line));
+    }
+  }
+
+  const failedCount = slos.filter((slo) => isSloFailed(slo) && !slo.warningOnly).length;
+  const warnedCount = slos.filter((slo) => isSloFailed(slo) && slo.warningOnly).length;
+  if (failedCount > 0) {
+    logger.annotateError(`${failedCount} out of ${slos.length} SLOs failed`, "Gatling SLO failures");
+  }
+  if (warnedCount > 0) {
+    logger.annotateWarning(`${warnedCount} out of ${slos.length} SLOs failed, warning only`, "Gatling SLO warnings");
+  }
+  if (failedCount === 0 && warnedCount === 0) {
+    logger.annotateNotice(`No SLO failed out of ${slos.length}`, "Gatling SLOs passed");
   }
 };
 

@@ -1,0 +1,228 @@
+{
+  "data": {
+    "_id": "run-id",
+    "_configuration": {
+      "simulation": "simulation-id"
+    },
+    "_result": {
+      "assertions": [
+        {
+          "message": "Global: max of response time is less than 100.0",
+          "succeed": true,
+          "actualValue": 42.0
+        }
+      ],
+      "slos": [
+        {
+          "slo": {
+            "scope": {
+              "type": "requests"
+            },
+            "measure": {
+              "type": "responseTime",
+              "stat": {
+                "type": "max"
+              },
+              "status": "all"
+            },
+            "condition": {
+              "type": "lt",
+              "value": 100.0
+            },
+            "period": "wholeRun",
+            "severity": "fail",
+            "requiredPercent": 100.0
+          },
+          "result": {
+            "status": "met",
+            "paths": [
+              {
+                "isMet": true,
+                "intervalCount": 1,
+                "sampledIntervalCount": 1,
+                "failedIntervalCount": 0,
+                "coverage": 100.0,
+                "path": {
+                  "type": "allRequests"
+                },
+                "actualValue": 42.0,
+                "metPercent": 100.0
+              }
+            ],
+            "metPercent": 100.0,
+            "coverage": 100.0
+          }
+        },
+        {
+          "slo": {
+            "scope": {
+              "type": "request",
+              "groups": [
+                "Checkout"
+              ],
+              "name": "Pay"
+            },
+            "measure": {
+              "type": "percent",
+              "status": "ko"
+            },
+            "condition": {
+              "type": "lte",
+              "value": 1.5
+            },
+            "period": "everyMinute",
+            "severity": "warn",
+            "requiredPercent": 99.0
+          },
+          "result": {
+            "status": "notMet",
+            "paths": [
+              {
+                "isMet": false,
+                "intervalCount": 13,
+                "sampledIntervalCount": 13,
+                "failedIntervalCount": 1,
+                "coverage": 100.0,
+                "path": {
+                  "type": "request",
+                  "groups": [
+                    "Checkout"
+                  ],
+                  "name": "Pay"
+                },
+                "metPercent": 92.346,
+                "meanSamplesPerInterval": 120.0
+              }
+            ],
+            "metPercent": 92.346,
+            "coverage": 100.0,
+            "meanSamplesPerInterval": 120.0
+          }
+        },
+        {
+          "slo": {
+            "scope": {
+              "type": "aNewScope"
+            },
+            "measure": {
+              "type": "count",
+              "status": "ok"
+            },
+            "condition": {
+              "type": "between",
+              "lowerBound": 1.0,
+              "upperBound": 2.0,
+              "inclusive": true
+            },
+            "period": "aNewPeriod",
+            "severity": "fail",
+            "requiredPercent": 100.0
+          },
+          "result": {
+            "status": "unresolved",
+            "paths": [],
+            "error": "No request matches the scope"
+          }
+        },
+        {
+          "slo": {
+            "scope": {
+              "type": "group",
+              "groups": [
+                "Search"
+              ]
+            },
+            "measure": {
+              "type": "responseTime",
+              "stat": {
+                "type": "percentile",
+                "value": 95.0
+              },
+              "status": "ok"
+            },
+            "condition": {
+              "type": "lt",
+              "value": 500.0
+            },
+            "period": "everyMinute",
+            "severity": "fail",
+            "requiredPercent": 100.0
+          },
+          "result": {
+            "status": "met",
+            "paths": [
+              {
+                "isMet": true,
+                "intervalCount": 10,
+                "sampledIntervalCount": 0,
+                "failedIntervalCount": 0,
+                "coverage": 0.0,
+                "path": {
+                  "type": "group",
+                  "groups": [
+                    "Search"
+                  ]
+                }
+              }
+            ],
+            "coverage": 0.0
+          }
+        },
+        {
+          "slo": {
+            "scope": {
+              "type": "browserSteps",
+              "name": "Login",
+              "group": [
+                "Auth",
+                "SSO"
+              ]
+            },
+            "measure": {
+              "type": "duration",
+              "stat": {
+                "type": "percentile",
+                "value": 95.0
+              }
+            },
+            "condition": {
+              "type": "gte",
+              "value": 2.0
+            },
+            "period": "everyMinute",
+            "severity": "fail",
+            "requiredPercent": 90.0
+          },
+          "result": {
+            "status": "notEvaluated",
+            "paths": []
+          }
+        },
+        {
+          "slo": {
+            "scope": {
+              "type": "forEachGroup"
+            },
+            "measure": {
+              "type": "vital",
+              "stat": {
+                "type": "mean"
+              },
+              "vital": "cls"
+            },
+            "condition": {
+              "type": "in",
+              "elements": [
+                0.1,
+                0.25
+              ]
+            },
+            "period": "wholeRun",
+            "severity": "warn",
+            "requiredPercent": 100.0
+          }
+        }
+      ]
+    }
+  }
+}
