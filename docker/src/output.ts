@@ -17,6 +17,8 @@ const toOutputVarName = (key: OutputKey): string => {
       return "RUN_STATUS_NAME";
     case "run_assertions":
       return "RUN_ASSERTIONS";
+    case "run_slos":
+      return "RUN_SLOS";
   }
 };
 

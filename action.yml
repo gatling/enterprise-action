@@ -67,6 +67,8 @@ outputs:
     description: 'The name of the run''s final status.'
   run_assertions:
     description: 'The results of the run''s assertions, as a JSON array.'
+  run_slos:
+    description: 'The results of the run''s SLOs, as a JSON array of objects with description, status (met, notMet, unresolved or notEvaluated), warningOnly and outcome. Empty when the server does not return SLO results.'
 runs:
   using: 'node24'
   main: 'gh-action/dist/index.js'
