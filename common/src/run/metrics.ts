@@ -17,14 +17,14 @@ const recursivelyGetChildren = (children: Node[]): Node[] =>
     isGroupNode(child) ? { ...child, children: recursivelyGetChildren(child.children) } : child
   );
 
-const logLiveStatistics = (logger: Logger, runLiveStatistics: Statistics, nextSummaryDelay: number) => {
+const logLiveStatistics = (logger: Logger, runLiveStatistics: Statistics, nextSummaryDelayMillis: number) => {
   const currentTimestamp = Date.now();
   const date = format(currentTimestamp, "yyyy-MM-dd HH:mm:ss");
   const listMetric = recursivelyGetChildren(runLiveStatistics.children ?? []);
 
   logger.group(
     `Time: ${date}, ${formatDuration(runLiveStatistics.durationInSeconds)} elapsed, next refresh in ${formatDuration(
-      nextSummaryDelay
+      nextSummaryDelayMillis / 1000
     )}`,
     `Number of concurrent users: ${runLiveStatistics.maxConcurrentUsers}\n` +
       `Number of requests: ${runLiveStatistics.totalNumberOfRequests}\n` +
