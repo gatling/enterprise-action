@@ -13,7 +13,8 @@ const jestConfig: Config = {
   roots: ["<rootDir>"],
   modulePaths: ["./"],
   moduleNameMapper: {
-    "^@src/(.*).js$": "<rootDir>/src/$1"
+    "^@src/(.*).js$": "<rootDir>/src/$1",
+    "^(\\.{1,2}/.*)\\.js$": "$1"
   }
 };
 
